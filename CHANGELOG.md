@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added paired-end FASTQ synchronization checks with pair and base counts.
+
+- Added batch QC comparison across plain-text, FASTA, and FASTQ inputs.
+- Added branch coverage reporting with a 75% gate, type checks, and dependency auditing in CI.
+
 - Added per-cycle FASTQ depth, mean Phred, Q20, Q30, and unknown-base reports.
 - Added a full-dataset length histogram to HTML reports.
 

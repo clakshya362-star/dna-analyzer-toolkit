@@ -215,3 +215,29 @@ class CliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertEqual(result.stdout, "")
         self.assertIn("Line 8", result.stderr)
+
+    def test_compare_keeps_input_order_and_mixed_format_columns(self):
+        result = self.run_cli("examples/sample.fasta", "--compare", "examples/sample.fastq", "--csv")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        fasta, fastq = list(csv.DictReader(io.StringIO(result.stdout)))
+        self.assertTrue(fasta["name"].endswith("sample.fasta"))
+        self.assertTrue(fastq["name"].endswith("sample.fastq"))
+        self.assertEqual(fasta["total_bases"], "13")
+        self.assertEqual(fasta["q30_bases"], "")
+        self.assertEqual(fastq["q30_bases"], "5")
+
+    def test_compare_reports_failing_file_before_emitting_output(self):
+        result = self.run_cli("examples/sample.fasta", "--compare", "-", "--json", source="X")
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("-: Line 1", result.stderr)
+
+    def test_paired_cli_reads_gzip_and_stdin(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "r2.fastq.gz"
+            with gzip.open(path, "wt", encoding="utf-8") as stream:
+                stream.write("@example/2\nG\n+\nI\n")
+            result = self.run_cli("-", "--paired-with", str(path), "--json",
+                                  source="@example/1\nAC\n+\nII\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), {"pairs": 1, "r1_bases": 2, "r2_bases": 1})

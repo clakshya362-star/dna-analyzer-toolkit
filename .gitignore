@@ -5,6 +5,9 @@ __pycache__/
 .env.*
 .pytest_cache/
 .coverage
+.coverage.*
+.mypy_cache/
+.ruff_cache/
 htmlcov/
 dist/
 build/

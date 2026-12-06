@@ -55,7 +55,8 @@ def cycle_quality(source: str) -> list[dict]:
     cycles: list[CycleCounts] = []
     for _, sequence, scores in fastq_records(source):
         cycles.extend(CycleCounts() for _ in range(len(cycles), len(scores)))
-        for cycle, base, score in zip(cycles, sequence, scores):
+        for index, (base, score) in enumerate(zip(sequence, scores, strict=True)):
+            cycle = cycles[index]
             phred = ord(score) - 33
             cycle.depth += 1
             cycle.phred_sum += phred

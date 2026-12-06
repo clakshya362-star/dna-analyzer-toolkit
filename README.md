@@ -14,6 +14,7 @@ python -X utf8 -m dna_analyzer examples/sample.fastq --csv > reads.csv
 python -X utf8 -m dna_analyzer examples/sample.fasta --sort length --html quality-report.html
 python -X utf8 -m dna_analyzer examples/sample.fastq --validate-only
 python -X utf8 -m dna_analyzer examples/sample.fastq --cycles --csv > cycles.csv
+python -X utf8 -m dna_analyzer examples/sample.fasta --compare examples/sample.fastq --csv > comparison.csv
 python -X utf8 -m dna_analyzer --help
 ```
 
@@ -24,6 +25,10 @@ To install the CLI into your Python environment, run `python -m pip install .` f
 `--cycles` summarizes FASTQ reads by one-based position. It reports the number of reads reaching each position, mean Phred, Q20 and Q30 percentages, and unknown-base percentage. Each percentage uses only reads that reach that position, so short reads do not count against quality at later positions. Output is tab-separated by default, with CSV and JSON available through `--csv` and `--json`.
 
 The HTML report includes a length histogram for the full dataset. Use it to see whether the dataset is dominated by one read length or spans several length ranges.
+
+`--compare` produces one dataset summary per file in input order. Use it to compare yield, length, base composition, and available quality metrics across samples. FASTA and FASTQ can appear in the same comparison. FASTQ-only columns are blank for FASTA in CSV and omitted from FASTA objects in JSON. A comparison reports any invalid input before emitting results.
+
+For paired-end sequencing, run `python -m dna_analyzer reads_R1.fastq.gz --paired-with reads_R2.fastq.gz --json`. The analyzer validates both FASTQ files, checks mate markers when present, and confirms that record identifiers match in order and that the files have equal record counts. The report gives the number of pairs and total bases for each mate file.
 
 ## Input formats
 
@@ -63,6 +68,7 @@ GitHub Actions runs the suite and checks that the installed command can generate
 | --- | --- |
 | `dna_analyzer/__init__.py` | Parse plain text and FASTA, count bases, and compute per-record composition |
 | `dna_analyzer/quality.py` | Validate FASTQ and compute read and dataset quality metrics |
+| `dna_analyzer/paired.py` | Check paired-end FASTQ identifiers and synchronization |
 | `dna_analyzer/report.py` | Order records and render the offline HTML report |
 | `dna_analyzer/__main__.py` | Read inputs, dispatch analysis, and export results |
 
@@ -74,7 +80,7 @@ Run these commands from the project folder. Replace the placeholder URL with the
 
 ```powershell
 git init -b main
-git add -- .gitignore .github README.md CONTRIBUTING.md CHANGELOG.md pyproject.toml dna_analyzer examples/sample.fasta examples/sample.fastq tests
+git add -- .gitignore .github README.md CONTRIBUTING.md CHANGELOG.md pyproject.toml requirements-dev.txt dna_analyzer examples/sample.fasta examples/sample.fastq tests
 git diff --cached --stat
 git diff --cached
 git commit -m "Build Python DNA Analyzer"

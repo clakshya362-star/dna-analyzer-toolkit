@@ -18,8 +18,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - run: python -m pip install . ruff==0.11.13
-      - run: python -m ruff check .
+      - run: python -m pip install .
       - run: python -B -m unittest discover -s tests -v
       - name: Smoke-test the installed command and HTML template
         run: |
@@ -27,3 +26,20 @@ jobs:
           dna-analyzer --version
           dna-analyzer "$GITHUB_WORKSPACE/examples/sample.fastq" --html quality-report.html
           test -s quality-report.html
+
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m ruff check dna_analyzer tests
+      - run: python -m mypy dna_analyzer
+      - run: python -m coverage run -m unittest discover -s tests -v
+      - run: python -m coverage combine
+      - run: python -m coverage report
+      - run: python -m pip_audit --local
